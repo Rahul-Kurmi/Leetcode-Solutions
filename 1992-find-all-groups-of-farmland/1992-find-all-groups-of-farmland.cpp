@@ -1,66 +1,45 @@
 class Solution {
 public:
-    vector<vector<int>> ans ;
-    vector<vector<bool>> visited ;
-    int startI , startJ ;
+    int m;
+    int n;
+    vector<vector<int>> result;
+        
+    vector<vector<int>> directions{{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 
-    void bfs(vector<vector<int>>& land , int i , int j ){
-        int m = land.size() ;
-        int n = land[0].size() ;
+    void dfs(vector<vector<int>>& land, int i , int j , int& bottomRow , int& bottomCol){
+        // mark as visited 
+        land[i][j] = 0 ;
 
-        if(visited[i][j] == 1) return ;
+        // update 
+        bottomRow = max(i, bottomRow);
+        bottomCol = max(j, bottomCol);
 
-        visited[i][j] = true ;
+        for(auto dir : directions){
+            int i_ = i + dir[0];
+            int j_ = j + dir[1];
 
-        if(i+1 >= m && j+1 >= n){
-            ans.push_back({startI , startJ , i , j});
-            return ;
-        }
-
-        if(i+1 < m && j+1 < n && land[i+1][j] == 0 && land[i][j+1] == 0){
-            ans.push_back({startI , startJ , i , j});
-            return ;
-        }
-
-        if(j+1 >= n && i+1 < m && land[i+1][j] == 0){
-            ans.push_back({startI , startJ , i , j});
-            return ;
-        }
-
-        if(i+1 >= m && j+1 < n && land[i][j+1] == 0){
-            ans.push_back({startI , startJ , i , j});
-            return ;
-        }
-
-
-        // move as much down as possible 
-        if(i+1 < m && land[i+1][j] == 1){
-            bfs(land , i+1, j);
-        }
-
-        // move as much left as possible 
-        if(j+1 < n && land[i][j+1] == 1){
-            bfs(land , i , j+1);
+            if(i_ >= 0 && j_ >= 0 && i_ < m && j_ < n && land[i_][j_] == 1){
+                dfs(land, i_ , j_ , bottomRow, bottomCol);
+            }
         }
     }
 
     vector<vector<int>> findFarmland(vector<vector<int>>& land) {
-        int m = land.size() ;
-        int n = land[0].size() ;
-
-        visited.resize(m , vector<bool>(n , false)); 
+        m = land.size();
+        n = land[0].size();
 
         for(int i = 0 ; i < m ; i++){
             for(int j = 0 ; j < n ; j++){
-                if(land[i][j] && !visited[i][j]){
-                    startI = i ;
-                    startJ = j ;
+                if(land[i][j] == 1){
+                    int bottomRow = i;
+                    int bottomCol = j;
 
-                    bfs(land, i , j);
+                    dfs(land, i , j , bottomRow, bottomCol);
+                    result.push_back({i, j , bottomRow, bottomCol});
                 }
             }
         }
 
-        return ans ;
+        return result ;
     }
 };
