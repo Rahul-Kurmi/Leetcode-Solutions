@@ -6,20 +6,26 @@ public:
         
     vector<vector<int>> directions{{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 
-    void dfs(vector<vector<int>>& land, int i , int j , int& bottomRow , int& bottomCol){
-        // mark as visited 
-        land[i][j] = 0 ;
+    void bfs(vector<vector<int>>& land, int i , int j , int& bottomRow , int& bottomCol){
+        queue<pair<int , int>> que ;
+        que.push({i, j});
+        land[i][j] = 0 ; // mark visited 
 
-        // update 
-        bottomRow = max(i, bottomRow);
-        bottomCol = max(j, bottomCol);
+        while(!que.empty()){
+            auto pair = que.front();
+            que.pop();
 
-        for(auto dir : directions){
-            int i_ = i + dir[0];
-            int j_ = j + dir[1];
+            bottomRow = max(bottomRow, pair.first);
+            bottomCol = max(bottomCol, pair.second);
 
-            if(i_ >= 0 && j_ >= 0 && i_ < m && j_ < n && land[i_][j_] == 1){
-                dfs(land, i_ , j_ , bottomRow, bottomCol);
+            for(auto dir : directions){
+                int _i = pair.first + dir[0];
+                int _j = pair.second + dir[1];
+
+                if(_i >= 0 && _j >= 0 && _i < m && _j < n && land[_i][_j] == 1){
+                    land[_i][_j] = 0 ; // mark as visited
+                    que.push({_i, _j});
+                }
             }
         }
     }
@@ -34,7 +40,7 @@ public:
                     int bottomRow = i;
                     int bottomCol = j;
 
-                    dfs(land, i , j , bottomRow, bottomCol);
+                    bfs(land, i , j , bottomRow, bottomCol);
                     result.push_back({i, j , bottomRow, bottomCol});
                 }
             }
